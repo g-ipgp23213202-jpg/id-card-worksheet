@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>ID Card Worksheet</title>
+    <style>
+      body { font-family: Monospace, Sans-Serif; max-width: 700px; margin: 40px auto; }
+      .card {
+        border: 2px solid #333;
+        padding: 20px;
+        background: #f9f9f9;
+        border-radius: 10px;
+        background-image: url('https://image.slidesdocs.com/responsive-images/background/airplane-aircraft-colorful-education-child-powerpoint-background_3ada96b3fb__960_540.jpg');
+        background-size: cover;
+        background-position: center;
+        background-repeat: repeat;
+      }
+      .center-img { display: block; margin-left: auto; margin-right: auto; max-width: 50%; height: auto; }
+      label { display: inline-block; width: 280px; margin-right: -10px; font-weight: bold; vertical-align: middle; text-align: left; }
+      input, textarea { display: inline-block; width: 30%; padding: 5px; box-sizing: border-box; vertical-align: middle; }
+      .form-row { display: flex; align-items: center; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+      .place-row label { flex: 0 0 auto; font-weight: bold; white-space: nowrap; }
+      .place-row textarea { flex: 1 1 20px; min-width: 10px; padding: 6px 8px; border: 1px solid #999; border-radius: 4px; }
+      @media (max-width: 500px) {
+        .form-row { flex-direction: column; align-items: flex-start; gap: 6px; }
+        .place-row input { width: 30%; }
+      }
+      button { display: block; margin-left: auto; margin-right: auto; margin-top: 30px; padding: 10px 20px; background: #4CAF50; color: white; border: none; cursor: pointer; border-radius: 4px; font-size: 16px; }
+      button:hover { background: #45a049; }
+      button:disabled { background: #aaa; cursor: not-allowed; }
+      #results { margin-top: 20px; padding: 15px; background: #fff3cd; border: 1px solid #ffeeba; border-radius: 5px; }
+      .error { color: red; font-weight: bold; }
+      .ok { color: green; font-weight: bold; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSLg__6S81P_1_yXgXXlgtWnbK6PmFKb5eVPA&s" class="center-img">
+      <h2>ID CARD</h2>
+
+      <div class="form-row">
+        <label for="name">NAME: My name is</label>
+        <input type="text" id="name" placeholder="">
+      </div>
+      <div class="form-row">
+        <label for="country">COUNTRY: I am from</label>
+        <input type="text" id="country" placeholder="">
+      </div>
+      <div class="form-row">
+        <label for="nationality">NATIONALITY: I am</label>
+        <input type="text" id="nationality" placeholder="">
+      </div>
+      <div class="form-row">
+        <label for="food">FAMOUS FOOD: The famous food is</label>
+        <input type="text" id="food" placeholder="">
+      </div>
+      <div class="form-row place-row">
+        <label for="place">POPULAR PLACE:
+          <textarea id="place" rows="1" placeholder=""></textarea>
+          is a popular place.
+        </label>
+      </div>
+      <div class="form-row place-row">
+        <label for="funfact">FUN FACT: My country is
+          <textarea id="funfact" rows="1" placeholder=""></textarea>
+        </label>
+      </div>
+
+      <button id="submitBtn">Submit</button>
+    </div>
+    <div id="results"></div>
+
+    <script>
+      function getValue(id) {
+        return document.getElementById(id).value.trim();
+      }
+
+      function checkCapitalLetter(name) {
+        if (name.length === 0) return null;
+        if (name[0] === name[0].toUpperCase() && name[0] !== name[0].toLowerCase()) {
+          return true; // Starts with capital letter
+        }
+        return false; // Does not start with capital letter
+      }
+
+      function checkPeriod(sentence) {
+        if (sentence.length === 0) return null;
+        return sentence[sentence.length - 1] === '.'; // Check if ends with period
+      }
+
+      async function checkGrammar() {
+        const btn = document.getElementById('submitBtn');
+        const resultsDiv = document.getElementById('results');
+
+        btn.disabled = true;
+        btn.textContent = 'Checking...';
+        resultsDiv.innerHTML = '<p>Checking grammar...</p>';
+
+        // Build full sentences, skip fields the user left blank
+        // Fields that are ONLY proper nouns (country, food, place) - DON'T check grammar
+        // Only check grammar for fields with actual sentence structure
+        const nationalityValue = getValue('nationality');
+        const funfactValue = getValue('funfact');
+
+        const fields = [
+          { label: 'Nationality', value: nationalityValue, sentence: 'I am ' + nationalityValue, checkGrammar: true, checkPeriod: true },
+          { label: 'Fun fact',    value: funfactValue,    sentence: 'My country is ' + funfactValue, checkGrammar: true, checkPeriod: true },
+        ].filter(f => f.value.length > 0);
+
+        // Check NAME for capital letter
+        const nameValue = getValue('name');
+        const nameCheck = nameValue.length > 0 ? checkCapitalLetter(nameValue) : null;
+
+        // Add proper nouns (country, food, place) as auto-approved (no grammar check needed)
+        const properNouns = [
+          { label: 'Country',     value: getValue('country'),  autoApprove: true },
+          { label: 'Food',        value: getValue('food'),     autoApprove: true },
+          { label: 'Place',       value: getValue('place'),    autoApprove: true },
+        ].filter(f => f.value.length > 0);
+
+        if (nameCheck === null && fields.length === 0 && properNouns.length === 0) {
+          resultsDiv.innerHTML = '<p class="error">Please fill in at least one field!</p>';
+          btn.disabled = false;
+          btn.textContent = 'Submit';
+          return;
+        }
+
+        let anyErrors = false;
+        let html = '';
+
+        // Check NAME - only for capital letter
+        if (nameCheck !== null) {
+          if (nameCheck) {
+            html += `<p class="ok">✅ <strong>Name:</strong> "${nameValue}" — starts with capital letter!</p>`;
+          } else {
+            anyErrors = true;
+            html += `<p><strong>❌ Name:</strong> "${nameValue}"</p><ul>`;
+            html += `<li><span class="error">"${nameValue[0]}"</span> → <strong>${nameValue[0].toUpperCase()}</strong><br><small>Name should start with a capital letter</small></li>`;
+            html += '</ul>';
+          }
+        }
+
+        // Add all proper nouns as approved
+        for (const noun of properNouns) {
+          html += `<p class="ok">✅ <strong>${noun.label}:</strong> "${noun.value}" — looks good!</p>`;
+        }
+
+        // Check grammar and period for sentence fields
+        for (const field of fields) {
+          let fieldErrors = false;
+          let fieldHtml = `<p><strong>❌ ${field.label}:</strong> "${field.sentence}"</p><ul>`;
+
+          // Check for period first
+          const hasPeriod = checkPeriod(field.sentence);
+          if (!hasPeriod) {
+            fieldErrors = true;
+            anyErrors = true;
+            fieldHtml += `<li><span class="error">Missing period at end</span> → <strong>${field.sentence}.</strong><br><small>Sentences should end with a period (.)</small></li>`;
+          }
+
+          // Check grammar using LanguageTool
+          try {
+            const params = new URLSearchParams({
+              text: field.sentence,
+              language: 'en-US',
+            });
+
+            const response = await fetch('https://api.languagetool.org/v2/check', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: params.toString(),
+            });
+
+            if (!response.ok) throw new Error('LanguageTool API error: ' + response.status);
+
+            const data = await response.json();
+            const matches = data.matches;
+
+            if (matches.length > 0) {
+              fieldErrors = true;
+              anyErrors = true;
+              for (const match of matches) {
+                const snippet = field.sentence.substring(match.offset, match.offset + match.length);
+                const suggestions = match.replacements.slice(0, 3).map(r => `<strong>${r.value}</strong>`).join(' or ');
+                fieldHtml += `<li>
+                  <span class="error">"${snippet}"</span>${suggestions ? ' → ' + suggestions : ''}<br>
+                  <small>${match.message}</small>
+                </li>`;
+              }
+            }
+          } catch (err) {
+            fieldErrors = true;
+            anyErrors = true;
+            fieldHtml += `<li><span class="error">Could not check grammar: ${err.message}</span></li>`;
+          }
+
+          fieldHtml += '</ul>';
+
+          if (!fieldErrors) {
+            html += `<p class="ok">✅ <strong>${field.label}:</strong> "${field.sentence}" — looks good!</p>`;
+          } else {
+            html += fieldHtml;
+          }
+        }
+
+        if (!anyErrors && (fields.length > 0 || nameCheck === true)) {
+          html = '<p class="ok" style="font-size:1.1em;">🎉 Perfect! No mistakes found.</p>' + html;
+        }
+
+        resultsDiv.innerHTML = html;
+        btn.disabled = false;
+        btn.textContent = 'Submit';
+      }
+
+      document.getElementById('submitBtn').addEventListener('click', checkGrammar);
+    </script>
+  </body>
+</html>
