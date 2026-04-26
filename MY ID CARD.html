@@ -107,8 +107,8 @@
           { label: 'Fun fact',    value: funfactValue,    sentence: 'My country is ' + funfactValue, checkGrammar: true, checkPeriod: true },
         ].filter(f => f.value.length > 0);
 
-        // Check NAME for capital letter
-        const nameValue = getValue('name');
+        // Check NAME for capital letter - remove trailing periods for cleaner display
+        let nameValue = getValue('name').replace(/\.+$/, ''); // Remove trailing periods
         const nameCheck = nameValue.length > 0 ? checkCapitalLetter(nameValue) : null;
 
         // Add proper nouns (country, food, place) as auto-approved (no grammar check needed)
