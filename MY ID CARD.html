@@ -99,8 +99,8 @@
         // Build full sentences, skip fields the user left blank
         // Fields that are ONLY proper nouns (country, food, place) - DON'T check grammar
         // Only check grammar for fields with actual sentence structure
-        const nationalityValue = getValue('nationality');
-        const funfactValue = getValue('funfact');
+        const nationalityValue = getValue('nationality').replace(/\.+$/, ''); // Remove trailing periods
+        const funfactValue = getValue('funfact').replace(/\.+$/, ''); // Remove trailing periods
 
         const fields = [
           { label: 'Nationality', value: nationalityValue, sentence: 'I am ' + nationalityValue, checkGrammar: true, checkPeriod: true },
